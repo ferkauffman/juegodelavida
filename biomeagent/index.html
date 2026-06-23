@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#5f426f" />
+    <title>La vida en español</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <section id="setup-screen" class="setup-screen" aria-labelledby="game-title">
+      <div class="setup-world" aria-hidden="true">
+        <span class="setup-cloud cloud-a"></span><span class="setup-cloud cloud-b"></span>
+        <span class="setup-hill hill-a"></span><span class="setup-hill hill-b"></span>
+      </div>
+      <div class="setup-card clay-panel">
+        <div class="logo-scene" aria-hidden="true">
+          <span class="logo-house"><i></i></span>
+          <span class="logo-path"></span>
+          <span class="logo-castle"><i></i><b></b></span>
+          <span class="logo-star">★</span>
+        </div>
+        <p class="eyebrow">UN JUEGO DE ESPAÑOL A1</p>
+        <h1 id="game-title">La vida en <span>español</span></h1>
+        <p class="setup-intro">Recorre un pequeño mundo de plastilina, supera retos y reúne cinco estrellas.</p>
+
+        <div class="player-count-row">
+          <label for="player-count">¿Cuántas personas juegan?</label>
+          <div class="stepper">
+            <button id="count-down" type="button" aria-label="Quitar un jugador">−</button>
+            <output id="player-count-output">2</output>
+            <button id="count-up" type="button" aria-label="Añadir un jugador">+</button>
+          </div>
+          <input id="player-count" type="range" min="2" max="8" value="2" aria-label="Número de jugadores" />
+        </div>
+        <div id="player-inputs" class="player-inputs"></div>
+        <div class="setup-actions">
+          <button id="start-game" class="clay-button primary big" type="button">¡A jugar! <span class="button-die" aria-hidden="true">⚄</span></button>
+          <button id="continue-game" class="clay-button secondary hidden" type="button">Continuar partida</button>
+        </div>
+        <p class="setup-tip">La música comienza con el primer clic y se puede silenciar arriba.</p>
+      </div>
+    </section>
+
+    <div id="game-shell" class="game-shell hidden">
+      <header class="game-header clay-panel">
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true">★</span>
+          <div><small>LA VIDA EN</small><strong>español</strong></div>
+        </div>
+        <div id="turn-banner" class="turn-banner" aria-live="polite">
+          <span id="turn-pawn" class="turn-pawn"></span>
+          <div><small>ES EL TURNO DE</small><strong id="turn-name">Ana</strong></div>
+          <span class="turn-stars"><b id="turn-star-count">0</b> ★</span>
+        </div>
+        <nav class="utility-controls" aria-label="Controles del juego">
+          <button id="music-button" class="icon-button" type="button" title="Música" aria-label="Silenciar música"><span aria-hidden="true">♫</span></button>
+          <button id="sound-button" class="icon-button" type="button" title="Efectos" aria-label="Silenciar efectos"><span aria-hidden="true">♪</span></button>
+          <button id="fullscreen-button" class="icon-button" type="button" title="Pantalla completa" aria-label="Pantalla completa"><span aria-hidden="true">⛶</span></button>
+          <button id="teacher-toggle" class="icon-button teacher-toggle" type="button" title="Control docente" aria-label="Abrir control docente"><span aria-hidden="true">✎</span></button>
+          <button id="new-game-button" class="icon-button danger-soft" type="button" title="Nueva partida" aria-label="Nueva partida"><span aria-hidden="true">↻</span></button>
+        </nav>
+      </header>
+
+      <main class="game-layout">
+        <section class="board-wrap clay-panel" aria-label="Tablero de juego">
+          <div class="board-topline">
+            <div>
+              <span class="board-kicker">CAMINO DE PLASTILINA</span>
+              <h2>Una vuelta por el español</h2>
+            </div>
+            <div id="final-round-badge" class="final-round-badge hidden">RONDA FINAL</div>
+          </div>
+          <div id="board-stage" class="board-stage">
+            <svg id="road-svg" class="road-svg" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true">
+              <path id="road-shadow" class="road-shadow"></path>
+              <path id="road-path" class="road-path"></path>
+              <path id="road-stitch" class="road-stitch"></path>
+            </svg>
+            <div class="zone-label zone-home">CASA<br><small>rutina</small></div>
+            <div class="zone-label zone-city">CIUDAD<br><small>hay / tiene</small></div>
+            <div class="zone-label zone-world">MUNDO<br><small>nacionalidades</small></div>
+            <div class="zone-label zone-time">PLAZA<br><small>la hora</small></div>
+            <div class="zone-label zone-garden">JARDÍN<br><small>gramática</small></div>
+            <div class="zone-label zone-castle">CASTILLO<br><small>desafío final</small></div>
+            <div id="board" class="board" role="list" aria-label="Casillas del tablero"></div>
+          </div>
+        </section>
+
+        <aside class="game-sidebar">
+          <section class="turn-console clay-panel">
+            <div class="console-status">
+              <div><small>CASILLA</small><strong id="square-status">0 · Inicio</strong></div>
+              <div><small>CATEGORÍA</small><strong id="category-status">Casa</strong></div>
+            </div>
+            <div class="dice-row">
+              <div id="dice" class="dice" data-value="1" aria-label="Dado con valor 1">
+                <span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span>
+                <span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span><span class="pip p7"></span>
+              </div>
+              <div class="dice-copy"><small>ÚLTIMA TIRADA</small><strong id="dice-result">—</strong><p id="dice-message">Todo listo para avanzar.</p></div>
+            </div>
+            <button id="roll-button" class="clay-button dice-button" type="button">Tirar el dado</button>
+            <button id="next-turn-button" class="clay-button secondary hidden" type="button">Siguiente turno</button>
+          </section>
+
+          <section class="players-panel clay-panel">
+            <div class="panel-heading"><h2>Equipo</h2><span>Meta · 5 ★</span></div>
+            <div id="players-list" class="players-list"></div>
+          </section>
+
+          <section class="history-panel clay-panel">
+            <div class="panel-heading"><h2>Historial</h2><span id="history-count">0 eventos</span></div>
+            <ol id="event-log" class="event-log" aria-live="polite"></ol>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <aside id="teacher-drawer" class="teacher-drawer" aria-label="Control docente" aria-hidden="true">
+      <div class="drawer-head"><div><small>HERRAMIENTAS</small><h2>Control docente</h2></div><button id="teacher-close" type="button" aria-label="Cerrar">×</button></div>
+      <label class="drawer-select">Aplicar a
+        <select id="teacher-player-select"></select>
+      </label>
+      <div class="drawer-grid">
+        <button data-teacher="star-plus" type="button">+1 estrella</button>
+        <button data-teacher="star-minus" type="button">−1 estrella</button>
+        <button data-teacher="shield-plus" type="button">Dar escudo</button>
+        <button data-teacher="shield-minus" type="button">Quitar escudo</button>
+        <button data-teacher="move-plus" type="button">Mover +1</button>
+        <button data-teacher="move-minus" type="button">Mover −1</button>
+      </div>
+      <div class="drawer-wide">
+        <button data-teacher="duel" type="button">Forzar duelo</button>
+        <button data-teacher="skip" type="button">Saltar turno</button>
+        <button data-teacher="next" type="button">Siguiente turno</button>
+      </div>
+      <p>Estos controles son una red de seguridad. Las actividades con respuesta objetiva se corrigen solas.</p>
+    </aside>
+    <div id="drawer-scrim" class="drawer-scrim hidden"></div>
+
+    <div id="challenge-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="challenge-prompt">
+      <article id="challenge-card" class="challenge-card clay-panel">
+        <button id="close-challenge" class="modal-close" type="button" aria-label="Cerrar y saltar">×</button>
+        <div id="duel-ribbon" class="duel-ribbon hidden"><span class="duel-sticks" aria-hidden="true"></span> ¡DUELO DE CASILLA!</div>
+        <div class="challenge-head">
+          <div id="challenge-icon" class="challenge-icon" aria-hidden="true"></div>
+          <div>
+            <p id="challenge-category" class="challenge-category">CONJUGA · PRESENTE</p>
+            <p id="challenge-instruction" class="challenge-instruction">Escribe la forma correcta.</p>
+          </div>
+          <span id="challenge-difficulty" class="difficulty" aria-label="Dificultad"></span>
+        </div>
+        <div id="duel-players" class="duel-players hidden"></div>
+        <div id="special-context" class="special-context hidden"></div>
+        <div id="challenge-prompt" class="challenge-prompt"></div>
+        <div id="interaction-area" class="interaction-area"></div>
+        <div id="feedback-banner" class="feedback-banner hidden" aria-live="assertive"></div>
+        <div id="answer-reveal" class="answer-reveal hidden" aria-live="polite"></div>
+        <div id="duel-actions" class="duel-actions hidden"></div>
+
+        <details id="teacher-panel" class="teacher-panel">
+          <summary>Control docente / override</summary>
+          <div id="teacher-actions" class="teacher-actions">
+            <button id="mark-correct" class="control-button correct" type="button">Aceptar respuesta</button>
+            <button id="mark-incorrect" class="control-button incorrect" type="button">Marcar incorrecta</button>
+            <button id="give-star" class="control-button" type="button">+1 estrella</button>
+            <button id="take-star" class="control-button" type="button">−1 estrella</button>
+            <button id="steal-star" class="control-button" type="button">Robo manual</button>
+            <button id="skip-challenge" class="control-button quiet" type="button">Saltar reto</button>
+          </div>
+          <div id="special-action-panel" class="special-action-panel hidden"></div>
+        </details>
+        <button id="modal-next-turn" class="clay-button primary next-modal hidden" type="button">Continuar →</button>
+      </article>
+    </div>
+
+    <div id="final-round-overlay" class="final-round-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="final-title">
+      <article class="final-card clay-panel">
+        <div class="final-rays" aria-hidden="true"></div><div class="final-crown" aria-hidden="true">♛</div>
+        <p>LA META ESTÁ MUY CERCA</p><h2 id="final-title">¡Ronda final!</h2>
+        <p id="final-message"></p><div id="final-turns" class="final-turns"></div>
+        <button id="final-continue" class="clay-button primary" type="button">Última oportunidad</button>
+      </article>
+    </div>
+
+    <div id="winner-overlay" class="modal-overlay winner-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="winner-title">
+      <article class="winner-card clay-panel">
+        <div class="confetti" aria-hidden="true"></div><div class="podium-crown" aria-hidden="true">♛</div>
+        <p>¡PARTIDA TERMINADA!</p><h2 id="winner-title">¡Bravo, Ana!</h2>
+        <div class="podium"><span></span><div id="winner-pawn" class="winner-pawn"></div><b>1</b></div>
+        <div id="winner-score" class="winner-score">★★★★★</div><p id="winner-copy"></p>
+        <button id="play-again" class="clay-button primary big" type="button">Jugar otra vez</button>
+      </article>
+    </div>
+
+    <div id="event-banner" class="event-banner hidden" role="status" aria-live="assertive"></div>
+    <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
